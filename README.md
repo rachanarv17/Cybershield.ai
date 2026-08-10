@@ -41,14 +41,14 @@ graph TD
         UserDB[("💾 User Store (users.json)")]
     end
 
-    User -->|Interacts| Frontend
-    Frontend -->|REST API Requests| API_Gateway
-    API_Gateway -->|Authenticate Credentials| Auth_Module
-    Auth_Module -->|Read / Write| UserDB
-    API_Gateway -->|Lookup Handle| Fetch_Engine
-    API_Gateway -->|Feature Vector Input| Inference_Engine
-    Inference_Engine -->|predict_proba()| RF_Model
-    RF_Model -.->|Trained on| Dataset
+    User -->|"Interacts"| Frontend
+    Frontend -->|"REST API Requests"| API_Gateway
+    API_Gateway -->|"Authenticate Credentials"| Auth_Module
+    Auth_Module -->|"Read / Write"| UserDB
+    API_Gateway -->|"Lookup Handle"| Fetch_Engine
+    API_Gateway -->|"Feature Vector Input"| Inference_Engine
+    Inference_Engine -->|"ML Prediction"| RF_Model
+    RF_Model -.->|"Trained on"| Dataset
 ```
 
 ---
@@ -58,11 +58,11 @@ graph TD
 ```mermaid
 sequenceDiagram
     autonumber
-    actor User as User / Handle Input
-    participant UI as Frontend (index.html / fetch.html)
-    participant API as FastAPI Backend (/analyze-profile)
-    participant ML as Random Forest Classifier
-    participant XAI as Explainable AI Engine
+    actor User as "User / Handle Input"
+    participant UI as "Frontend (index.html / fetch.html)"
+    participant API as "FastAPI Backend (/analyze-profile)"
+    participant ML as "Random Forest Classifier"
+    participant XAI as "Explainable AI Engine"
 
     User->>UI: Input Instagram handle / parameters & click Analyze
     UI->>UI: Extract feature ratios (digits, words, toggles)
