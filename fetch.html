@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="tech-dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberShield – Fetch & Analyze Profile</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* ================= THEME DEFINITIONS ================= */
+    :root, [data-theme="tech-dark"] {
+      --bg-primary: #0F111A;
+      --bg-card: rgba(22, 27, 40, 0.85);
+      --bg-card-border: rgba(43, 107, 170, 0.3);
+      --bg-input: #171D2D;
+      --text-primary: #EAEAEA;
+      --text-secondary: #9CA3AF;
+      --accent-main: #2B6BAA;
+      --accent-cta-bg: linear-gradient(135deg, #00F2FE 0%, #2B6BAA 100%);
+      --accent-cta-text: #0F111A;
+      --nav-bg: rgba(15, 17, 26, 0.9);
+      --card-shadow: 0 20px 40px -15px rgba(0, 242, 254, 0.12);
+    }
+
+    [data-theme="corporate-light"] {
+      --bg-primary: #F8F9FA;
+      --bg-card: #FFFFFF;
+      --bg-card-border: #E2E8F0;
+      --bg-input: #F1F5F9;
+      --text-primary: #1E293B;
+      --text-secondary: #64748B;
+      --accent-main: #0284C7;
+      --accent-cta-bg: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
+      --accent-cta-text: #FFFFFF;
+      --nav-bg: rgba(255, 255, 255, 0.9);
+      --card-shadow: 0 10px 30px -5px rgba(2, 132, 199, 0.08);
+    }
+
+    [data-theme="nextgen-saas"] {
+      --bg-primary: #0B132B;
+      --bg-card: rgba(28, 37, 65, 0.85);
+      --bg-card-border: rgba(67, 97, 238, 0.35);
+      --bg-input: #1C2541;
+      --text-primary: #F1F5F9;
+      --text-secondary: #8D99AE;
+      --accent-main: #4361EE;
+      --accent-cta-bg: linear-gradient(135deg, #34D399 0%, #10B981 100%);
+      --accent-cta-text: #0B132B;
+      --nav-bg: rgba(11, 19, 43, 0.9);
+      --card-shadow: 0 20px 40px -15px rgba(52, 211, 153, 0.15);
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .theme-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--bg-card-border);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--card-shadow);
+      transition: all 0.3s ease;
+    }
+
+    .theme-input {
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--bg-card-border);
+    }
+    .theme-input:focus {
+      outline: none;
+      border-color: var(--accent-main);
+    }
+
+    .theme-btn-cta {
+      background: var(--accent-cta-bg);
+      color: var(--accent-cta-text);
+    }
+
+    .theme-nav {
+      background-color: var(--nav-bg);
+      border-bottom: 1px solid var(--bg-card-border);
+      backdrop-filter: blur(12px);
+    }
+
+    .text-secondary {
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+
+<body class="min-h-screen pb-12 font-sans selection:bg-purple-500 selection:text-white">
+
+  <!-- NAVIGATION BAR WITH THEME SWITCHER -->
+  <nav class="w-full theme-nav px-6 py-4 flex flex-wrap items-center justify-between sticky top-0 z-50 gap-4">
+    <div class="flex items-center gap-3">
+      <span class="text-2xl">🛡️</span>
+      <span class="text-xl font-extrabold tracking-tight">
+        CyberShield Profile Inspector
+      </span>
+    </div>
+
+    <!-- THEME SWITCHER DROPDOWN -->
+    <div class="flex items-center gap-4 flex-wrap">
+      <div class="flex items-center gap-2">
+        <label for="themeSelector" class="text-xs font-semibold text-secondary">🎨 Theme:</label>
+        <select id="themeSelector" onchange="switchTheme(this.value)"
+          class="theme-input text-xs px-3 py-1.5 rounded-lg border font-medium cursor-pointer transition">
+          <option value="tech-dark">🕶️ Tech Dark (Matrix)</option>
+          <option value="corporate-light">🏢 Corporate Light</option>
+          <option value="nextgen-saas">🚀 Next-Gen SaaS (Violet/Lime)</option>
+        </select>
+      </div>
+
+      <div class="flex items-center gap-3 border-l pl-4 border-gray-700/30">
+        <a href="dashboard.html" class="text-xs text-secondary hover:text-cyan-400 transition font-medium">← Dashboard</a>
+        <a href="index.html" class="text-xs text-cyan-400 hover:underline transition font-medium">🔍 Deep Analyzer</a>
+        <button onclick="logoutUser()" class="bg-red-500/20 hover:bg-red-500/30 text-red-400 text-xs px-3 py-1.5 rounded-lg border border-red-500/30 transition">
+          Logout
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="max-w-2xl mx-auto px-4 mt-10">
+
+    <div class="text-center mb-8">
+      <h1 class="text-3xl font-extrabold tracking-tight">📥 Fetch & Inspect Profile</h1>
+      <p class="text-secondary text-sm mt-1">Enter any Instagram username handle to inspect profile metadata and run AI detection</p>
+    </div>
+
+    <!-- SEARCH CARD -->
+    <div class="theme-card p-6 rounded-2xl">
+      <label class="block text-xs font-bold text-secondary uppercase tracking-wider mb-2">Instagram Username Handle</label>
+      <div class="flex gap-2">
+        <input id="instaUsername" type="text" placeholder="e.g. cristiano, techcrunch, alex_dev..."
+          class="flex-1 p-3.5 rounded-xl theme-input text-sm transition" />
+        <button onclick="fetchProfile()"
+          class="theme-btn-cta font-bold px-6 py-3.5 rounded-xl text-sm shadow-lg transition cursor-pointer">
+          Fetch Profile
+        </button>
+      </div>
+
+      <!-- POPULAR SUGGESTIONS -->
+      <div class="mt-4 flex flex-wrap gap-2 text-xs">
+        <span class="text-secondary self-center">Try handles:</span>
+        <button onclick="setAndFetch('cristiano')" class="px-2.5 py-1 rounded-lg theme-input hover:border-cyan-400 transition font-medium">@cristiano</button>
+        <button onclick="setAndFetch('techcrunch')" class="px-2.5 py-1 rounded-lg theme-input hover:border-cyan-400 transition font-medium">@techcrunch</button>
+        <button onclick="setAndFetch('rachana')" class="px-2.5 py-1 rounded-lg theme-input hover:border-cyan-400 transition font-medium">@rachana</button>
+        <button onclick="setAndFetch('bot_user_994821')" class="px-2.5 py-1 rounded-lg border border-rose-500/40 text-rose-500 bg-rose-950/20 transition font-medium">@bot_user_994821</button>
+      </div>
+
+      <!-- LOADING -->
+      <div id="loading" class="hidden text-center py-6 text-purple-400 font-semibold animate-pulse">
+        ⏳ Fetching profile metadata from network...
+      </div>
+
+      <!-- FETCHED PROFILE DISPLAY -->
+      <div id="profileCard" class="hidden mt-6 p-6 rounded-2xl theme-input">
+        <div class="flex flex-col sm:flex-row items-center sm:items-start gap-4">
+          <img id="profilePic" class="w-20 h-20 rounded-full border-2 border-purple-500 shadow-md object-cover">
+          <div class="text-center sm:text-left flex-1">
+            <h3 id="profileUsername" class="text-xl font-extrabold"></h3>
+            <p id="profileFullname" class="text-xs font-semibold text-purple-400"></p>
+            <p id="profileBio" class="text-xs text-secondary mt-2 p-2.5 rounded-lg border border-gray-700/20 bg-gray-900/30"></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-gray-700/20 text-center">
+          <div class="p-2.5 rounded-xl theme-card">
+            <span class="block text-xs text-secondary">Followers</span>
+            <span id="statFollowers" class="text-sm font-extrabold"></span>
+          </div>
+          <div class="p-2.5 rounded-xl theme-card">
+            <span class="block text-xs text-secondary">Following</span>
+            <span id="statFollowing" class="text-sm font-extrabold"></span>
+          </div>
+          <div class="p-2.5 rounded-xl theme-card">
+            <span class="block text-xs text-secondary">Posts</span>
+            <span id="statPosts" class="text-sm font-extrabold"></span>
+          </div>
+        </div>
+
+        <!-- ANALYZE BUTTON ON FETCHED DATA -->
+        <button onclick="analyzeFetchedProfile()"
+          class="w-full mt-5 theme-btn-cta font-bold p-3 rounded-xl shadow-lg text-sm transition cursor-pointer">
+          ⚡ Run CyberShield AI Detection
+        </button>
+
+        <!-- AI ANALYSIS INLINE RESULT -->
+        <div id="aiResult" class="hidden mt-6 p-5 rounded-xl border">
+          <div class="text-center mb-4">
+            <span id="aiBadge" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase mb-2"></span>
+            <h4 id="aiTitle" class="text-lg font-bold"></h4>
+            <p id="aiScore" class="text-xs text-secondary mt-1"></p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="bg-rose-950/20 p-3 rounded-lg border border-rose-500/20">
+              <span class="font-bold text-rose-400 block mb-1">⚠️ Risk Factors</span>
+              <ul id="aiReasons" class="space-y-1 text-secondary"></ul>
+            </div>
+            <div class="bg-emerald-950/20 p-3 rounded-lg border border-emerald-500/20">
+              <span class="font-bold text-emerald-400 block mb-1">✅ Verified Signals</span>
+              <ul id="aiSignals" class="space-y-1 text-secondary"></ul>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    function switchTheme(themeName) {
+      document.documentElement.setAttribute('data-theme', themeName);
+      localStorage.setItem('cyberShieldTheme', themeName);
+      const sel = document.getElementById('themeSelector');
+      if (sel) sel.value = themeName;
+    }
+
+    const savedTheme = localStorage.getItem('cyberShieldTheme') || 'tech-dark';
+    switchTheme(savedTheme);
+
+    if (!localStorage.getItem("loggedIn")) {
+      window.location.href = "login.html";
+    }
+
+    function logoutUser() {
+      localStorage.removeItem("loggedIn");
+      window.location.href = "login.html";
+    }
+
+    let fetchedData = null;
+
+    function setAndFetch(uname) {
+      instaUsername.value = uname;
+      fetchProfile();
+    }
+
+    async function fetchProfile() {
+      const username = instaUsername.value.trim();
+      if (!username) return alert("Please enter an Instagram username handle");
+
+      const loading = document.getElementById("loading");
+      const profileCard = document.getElementById("profileCard");
+      const aiResult = document.getElementById("aiResult");
+
+      loading.classList.remove("hidden");
+      profileCard.classList.add("hidden");
+      aiResult.classList.add("hidden");
+
+      try {
+        const res = await fetch("http://127.0.0.1:8000/fetch-profile", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username })
+        });
+
+        fetchedData = await res.json();
+        loading.classList.add("hidden");
+
+        profilePic.src = fetchedData.profile_pic;
+        profileUsername.innerText = "@" + fetchedData.username;
+        profileFullname.innerText = fetchedData.fullname || fetchedData.username;
+        profileBio.innerText = fetchedData.bio || "No bio available";
+        statFollowers.innerText = Number(fetchedData.followers).toLocaleString();
+        statFollowing.innerText = Number(fetchedData.following).toLocaleString();
+        statPosts.innerText = Number(fetchedData.posts).toLocaleString();
+
+        profileCard.classList.remove("hidden");
+      } catch (err) {
+        loading.classList.add("hidden");
+        alert("❌ Failed to fetch profile metadata");
+        console.error(err);
+      }
+    }
+
+    async function analyzeFetchedProfile() {
+      if (!fetchedData) return;
+
+      const aiResult = document.getElementById("aiResult");
+      const uStr = fetchedData.username || "";
+      const uDigits = (uStr.match(/\d/g) || []).length;
+      const uDigitRatio = fetchedData.username_digit_ratio || (uStr.length > 0 ? uDigits / uStr.length : 0);
+
+      try {
+        const res = await fetch("http://127.0.0.1:8000/analyze-profile", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            "profile pic": fetchedData.profile_pic_flag !== undefined ? fetchedData.profile_pic_flag : 1,
+            "nums/length username": uDigitRatio,
+            "fullname words": 2,
+            "description length": (fetchedData.bio || "").length,
+            "external URL": fetchedData.has_url || 0,
+            "private": fetchedData.is_private ? 1 : 0,
+            "#posts": fetchedData.posts,
+            "#followers": fetchedData.followers,
+            "#follows": fetchedData.following
+          })
+        });
+
+        const data = await res.json();
+        aiResult.classList.remove("hidden");
+
+        const isFake = data.prediction === "FAKE";
+
+        if (isFake) {
+          aiResult.className = "mt-6 p-5 rounded-xl border border-rose-500/40 bg-rose-950/30";
+          aiBadge.className = "inline-block px-3 py-1 rounded-full text-xs font-bold uppercase bg-rose-500/20 text-rose-400 border border-rose-500/30";
+          aiBadge.innerText = "🔴 " + data.risk_level;
+          aiTitle.innerText = "High Risk: Fake Profile Detected";
+          aiTitle.className = "text-lg font-bold text-rose-500";
+        } else {
+          aiResult.className = "mt-6 p-5 rounded-xl border border-emerald-500/40 bg-emerald-950/30";
+          aiBadge.className = "inline-block px-3 py-1 rounded-full text-xs font-bold uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
+          aiBadge.innerText = "🟢 " + data.risk_level;
+          aiTitle.innerText = "Verified Authentic Account";
+          aiTitle.className = "text-lg font-bold text-emerald-500";
+        }
+
+        aiScore.innerText = `Fake Probability: ${data.fake_probability}% | Real Confidence: ${data.real_probability}%`;
+
+        aiReasons.innerHTML = (data.reasons || []).map(r => `<li>• ${r}</li>`).join("");
+        aiSignals.innerHTML = (data.positive_signals || []).map(s => `<li>• ${s}</li>`).join("");
+
+        aiResult.scrollIntoView({ behavior: "smooth" });
+      } catch (err) {
+        alert("❌ Error analyzing fetched profile");
+        console.error(err);
+      }
+    }
+  </script>
+</body>
+</html>

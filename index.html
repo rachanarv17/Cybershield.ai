@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="tech-dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CyberShield – AI Fake Profile Detector</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    /* ================= THEME DEFINITIONS ================= */
+    :root, [data-theme="tech-dark"] {
+      --bg-primary: #0F111A;
+      --bg-card: rgba(22, 27, 40, 0.85);
+      --bg-card-border: rgba(43, 107, 170, 0.3);
+      --bg-input: #171D2D;
+      --text-primary: #EAEAEA;
+      --text-secondary: #9CA3AF;
+      --accent-main: #2B6BAA;
+      --accent-cta-bg: linear-gradient(135deg, #00F2FE 0%, #2B6BAA 100%);
+      --accent-cta-text: #0F111A;
+      --nav-bg: rgba(15, 17, 26, 0.9);
+      --preset-bg: rgba(23, 29, 45, 0.6);
+      --card-shadow: 0 20px 40px -15px rgba(0, 242, 254, 0.12);
+    }
+
+    [data-theme="corporate-light"] {
+      --bg-primary: #F8F9FA;
+      --bg-card: #FFFFFF;
+      --bg-card-border: #E2E8F0;
+      --bg-input: #F1F5F9;
+      --text-primary: #1E293B;
+      --text-secondary: #64748B;
+      --accent-main: #0284C7;
+      --accent-cta-bg: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
+      --accent-cta-text: #FFFFFF;
+      --nav-bg: rgba(255, 255, 255, 0.9);
+      --preset-bg: #F1F5F9;
+      --card-shadow: 0 10px 30px -5px rgba(2, 132, 199, 0.08);
+    }
+
+    [data-theme="nextgen-saas"] {
+      --bg-primary: #0B132B;
+      --bg-card: rgba(28, 37, 65, 0.85);
+      --bg-card-border: rgba(67, 97, 238, 0.35);
+      --bg-input: #1C2541;
+      --text-primary: #F1F5F9;
+      --text-secondary: #8D99AE;
+      --accent-main: #4361EE;
+      --accent-cta-bg: linear-gradient(135deg, #34D399 0%, #10B981 100%);
+      --accent-cta-text: #0B132B;
+      --nav-bg: rgba(11, 19, 43, 0.9);
+      --preset-bg: rgba(28, 37, 65, 0.7);
+      --card-shadow: 0 20px 40px -15px rgba(52, 211, 153, 0.15);
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .theme-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--bg-card-border);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--card-shadow);
+      transition: all 0.3s ease;
+    }
+
+    .theme-input {
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--bg-card-border);
+    }
+    .theme-input:focus {
+      outline: none;
+      border-color: var(--accent-main);
+    }
+
+    .theme-btn-cta {
+      background: var(--accent-cta-bg);
+      color: var(--accent-cta-text);
+    }
+
+    .theme-nav {
+      background-color: var(--nav-bg);
+      border-bottom: 1px solid var(--bg-card-border);
+      backdrop-filter: blur(12px);
+    }
+
+    .text-secondary {
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+
+<body class="min-h-screen pb-12 font-sans selection:bg-cyan-500 selection:text-black">
+
+  <!-- NAVIGATION BAR WITH THEME SWITCHER -->
+  <nav class="w-full theme-nav px-6 py-4 flex flex-wrap items-center justify-between sticky top-0 z-50 gap-4">
+    <div class="flex items-center gap-3">
+      <span class="text-2xl">🛡️</span>
+      <span class="text-xl font-extrabold tracking-tight">
+        CyberShield AI
+      </span>
+    </div>
+
+    <!-- THEME SWITCHER DROPDOWN -->
+    <div class="flex items-center gap-4 flex-wrap">
+      <div class="flex items-center gap-2">
+        <label for="themeSelector" class="text-xs font-semibold text-secondary">🎨 Theme:</label>
+        <select id="themeSelector" onchange="switchTheme(this.value)"
+          class="theme-input text-xs px-3 py-1.5 rounded-lg border font-medium cursor-pointer transition">
+          <option value="tech-dark">🕶️ Tech Dark (Matrix)</option>
+          <option value="corporate-light">🏢 Corporate Light</option>
+          <option value="nextgen-saas">🚀 Next-Gen SaaS (Violet/Lime)</option>
+        </select>
+      </div>
+
+      <div class="flex items-center gap-3 border-l pl-4 border-gray-700/30">
+        <a href="dashboard.html" class="text-xs text-secondary hover:text-cyan-400 transition font-medium">← Dashboard</a>
+        <a href="fetch.html" class="text-xs text-purple-400 hover:underline transition font-medium">📥 Fetch Profile</a>
+        <button onclick="logoutUser()" class="bg-red-500/20 hover:bg-red-500/30 text-red-400 text-xs px-3 py-1.5 rounded-lg border border-red-500/30 transition">
+          Logout
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="max-w-4xl mx-auto px-4 mt-8">
+
+    <!-- HEADER -->
+    <div class="text-center mb-8">
+      <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight">
+        AI Instagram Authenticity Analyzer
+      </h1>
+      <p class="text-secondary mt-2 text-sm md:text-base">
+        Detect fake accounts and bots using machine learning & behavioral pattern analysis
+      </p>
+    </div>
+
+    <!-- QUICK PRESET DEMOS -->
+    <div class="theme-card p-5 rounded-2xl mb-8">
+      <p class="text-xs uppercase tracking-wider font-bold text-secondary mb-3">⚡ Quick Test Presets:</p>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <button onclick="loadPreset('real_creator')" class="p-3 rounded-xl text-xs font-semibold text-left transition hover:scale-[1.02] border border-emerald-500/40 bg-emerald-950/20 text-emerald-400">
+          🟢 Verified Creator
+          <span class="block text-[10px] text-secondary font-normal mt-0.5">1200 fllrs • 45 posts</span>
+        </button>
+        <button onclick="loadPreset('real_private')" class="p-3 rounded-xl text-xs font-semibold text-left transition hover:scale-[1.02] border border-blue-500/40 bg-blue-950/20 text-blue-400">
+          🔒 Private Profile
+          <span class="block text-[10px] text-secondary font-normal mt-0.5">350 fllrs • Private</span>
+        </button>
+        <button onclick="loadPreset('fake_bot')" class="p-3 rounded-xl text-xs font-semibold text-left transition hover:scale-[1.02] border border-rose-500/40 bg-rose-950/20 text-rose-400">
+          🤖 Suspicious Bot
+          <span class="block text-[10px] text-secondary font-normal mt-0.5">12 fllrs • 1850 follows</span>
+        </button>
+        <button onclick="loadPreset('spam_account')" class="p-3 rounded-xl text-xs font-semibold text-left transition hover:scale-[1.02] border border-amber-500/40 bg-amber-950/20 text-amber-400">
+          ⚠️ Spam Account
+          <span class="block text-[10px] text-secondary font-normal mt-0.5">1 post • High digits</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- MAIN FORM CARD -->
+    <div class="theme-card p-6 md:p-8 rounded-2xl">
+      <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
+        <span>⚙️</span> Profile Features
+      </h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-secondary mb-1">Username Handle</label>
+          <input id="username" type="text" placeholder="e.g. alex_miller" value="alex_miller"
+            class="w-full p-3 rounded-xl theme-input text-sm transition" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-secondary mb-1">Full Name</label>
+          <input id="fullname" type="text" placeholder="e.g. Alex Miller" value="Alex Miller"
+            class="w-full p-3 rounded-xl theme-input text-sm transition" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-secondary mb-1">Followers Count</label>
+          <input id="followers" type="number" placeholder="850" value="850"
+            class="w-full p-3 rounded-xl theme-input text-sm transition" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-secondary mb-1">Following Count</label>
+          <input id="following" type="number" placeholder="320" value="320"
+            class="w-full p-3 rounded-xl theme-input text-sm transition" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-secondary mb-1">Posts Count</label>
+          <input id="posts" type="number" placeholder="42" value="42"
+            class="w-full p-3 rounded-xl theme-input text-sm transition" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-secondary mb-1">Bio Description Length (Chars)</label>
+          <input id="desc" type="number" placeholder="45" value="45"
+            class="w-full p-3 rounded-xl theme-input text-sm transition" />
+        </div>
+      </div>
+
+      <!-- FEATURE TOGGLES -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-5 pt-4 border-t border-gray-700/30">
+        <label class="flex items-center gap-3 cursor-pointer p-3 rounded-xl theme-input transition hover:opacity-90">
+          <input id="profilePic" type="checkbox" checked class="w-4 h-4 rounded accent-blue-600">
+          <span class="text-xs font-semibold">📷 Profile Picture Present</span>
+        </label>
+
+        <label class="flex items-center gap-3 cursor-pointer p-3 rounded-xl theme-input transition hover:opacity-90">
+          <input id="isPrivate" type="checkbox" class="w-4 h-4 rounded accent-blue-600">
+          <span class="text-xs font-semibold">🔒 Private Account</span>
+        </label>
+
+        <label class="flex items-center gap-3 cursor-pointer p-3 rounded-xl theme-input transition hover:opacity-90">
+          <input id="hasUrl" type="checkbox" class="w-4 h-4 rounded accent-blue-600">
+          <span class="text-xs font-semibold">🔗 External URL in Bio</span>
+        </label>
+      </div>
+
+      <!-- LIVE RISK ESTIMATOR BAR -->
+      <div class="mt-6 p-4 rounded-xl theme-input text-center">
+        <div class="flex justify-between items-center text-xs text-secondary mb-1.5">
+          <span class="font-medium">Live Heuristic Risk Score</span>
+          <span id="riskText" class="font-bold">Risk: 0%</span>
+        </div>
+        <div class="w-full bg-gray-700/40 rounded-full h-2.5 overflow-hidden">
+          <div id="liveRiskBar" class="bg-emerald-500 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- ANALYZE BUTTON -->
+      <button onclick="analyzeProfile()"
+        class="w-full mt-6 theme-btn-cta font-extrabold p-4 rounded-xl shadow-lg text-sm transition transform active:scale-[0.99] cursor-pointer">
+        🔍 Run Deep AI Profile Analysis
+      </button>
+
+      <!-- LOADING -->
+      <div id="loading" class="hidden text-center py-6 text-cyan-400 font-semibold animate-pulse">
+        ⏳ Evaluating profile with Random Forest Classifier...
+      </div>
+
+      <!-- RESULT REPORT CARD -->
+      <div id="result" class="mt-8 p-6 rounded-2xl border hidden transition-all duration-500">
+        <div class="text-center mb-6">
+          <span id="riskBadge" class="inline-block px-4 py-1.5 rounded-full text-xs font-bold tracking-wide uppercase mb-3"></span>
+          <h3 id="predictionTitle" class="text-2xl font-extrabold"></h3>
+          <p id="probabilitySubtitle" class="text-sm text-secondary mt-1"></p>
+        </div>
+
+        <!-- GAUGES -->
+        <div class="grid grid-cols-2 gap-4 mb-6">
+          <div class="p-4 rounded-xl theme-input text-center">
+            <span class="text-xs text-secondary block mb-1">Authenticity Score</span>
+            <span id="realProbVal" class="text-xl font-extrabold text-emerald-500">--%</span>
+          </div>
+          <div class="p-4 rounded-xl theme-input text-center">
+            <span class="text-xs text-secondary block mb-1">Fake Risk Score</span>
+            <span id="fakeProbVal" class="text-xl font-extrabold text-rose-500">--%</span>
+          </div>
+        </div>
+
+        <!-- REASONS & POSITIVE SIGNALS -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-rose-950/20 border border-rose-500/20">
+            <h4 class="text-xs font-bold text-rose-400 uppercase tracking-wider mb-2">⚠️ Risk Factors Identified</h4>
+            <ul id="reasonsList" class="text-xs space-y-1.5 text-secondary"></ul>
+          </div>
+          <div class="p-4 rounded-xl bg-emerald-950/20 border border-emerald-500/20">
+            <h4 class="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-2">✅ Trust Signals Verified</h4>
+            <ul id="signalsList" class="text-xs space-y-1.5 text-secondary"></ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SCAN HISTORY & CHART -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+      <div class="theme-card p-5 rounded-2xl">
+        <h3 class="text-base font-bold mb-4 flex items-center justify-between">
+          <span>📊 Scan History</span>
+          <span class="text-xs text-secondary font-normal">Recent scans</span>
+        </h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="text-secondary border-b border-gray-700/30">
+              <tr>
+                <th class="pb-2">Prediction</th>
+                <th class="pb-2">Fake %</th>
+                <th class="pb-2">Risk Tier</th>
+              </tr>
+            </thead>
+            <tbody id="historyTable" class="divide-y divide-gray-700/20"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="theme-card p-5 rounded-2xl">
+        <h3 class="text-base font-bold mb-4">📈 Authenticity Breakdown</h3>
+        <div class="h-44">
+          <canvas id="statsChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ================= THEME MANAGEMENT =================
+    function switchTheme(themeName) {
+      document.documentElement.setAttribute('data-theme', themeName);
+      localStorage.setItem('cyberShieldTheme', themeName);
+      const sel = document.getElementById('themeSelector');
+      if (sel) sel.value = themeName;
+      updateChartTheme();
+    }
+
+    // Load saved theme
+    const savedTheme = localStorage.getItem('cyberShieldTheme') || 'tech-dark';
+    switchTheme(savedTheme);
+
+    // ================= AUTH GUARD =================
+    if (!localStorage.getItem("loggedIn")) {
+      window.location.href = "login.html";
+    }
+
+    function logoutUser() {
+      localStorage.removeItem("loggedIn");
+      window.location.href = "login.html";
+    }
+
+    // ================= STATE =================
+    let historyData = JSON.parse(localStorage.getItem("cyberShieldHistory") || "[]");
+    let statsChart = null;
+
+    // ================= PRESETS =================
+    function loadPreset(type) {
+      if (type === 'real_creator') {
+        username.value = "alex_creator";
+        fullname.value = "Alex Creator";
+        followers.value = "1200";
+        following.value = "350";
+        posts.value = "45";
+        desc.value = "40";
+        profilePic.checked = true;
+        isPrivate.checked = false;
+        hasUrl.checked = true;
+      } else if (type === 'real_private') {
+        username.value = "sarah.p";
+        fullname.value = "Sarah Parker";
+        followers.value = "350";
+        following.value = "210";
+        posts.value = "28";
+        desc.value = "25";
+        profilePic.checked = true;
+        isPrivate.checked = true;
+        hasUrl.checked = false;
+      } else if (type === 'fake_bot') {
+        username.value = "bot_user_994821";
+        fullname.value = "BOT USER";
+        followers.value = "12";
+        following.value = "1850";
+        posts.value = "0";
+        desc.value = "0";
+        profilePic.checked = false;
+        isPrivate.checked = false;
+        hasUrl.checked = true;
+      } else if (type === 'spam_account') {
+        username.value = "free_followers_99";
+        fullname.value = "Free Followers";
+        followers.value = "5";
+        following.value = "2400";
+        posts.value = "1";
+        desc.value = "10";
+        profilePic.checked = false;
+        isPrivate.checked = false;
+        hasUrl.checked = true;
+      }
+      updateLiveRisk();
+    }
+
+    // ================= LIVE RISK ESTIMATOR =================
+    function updateLiveRisk() {
+      const u = username.value || "";
+      const f = Number(followers.value || 0);
+      const fg = Number(following.value || 0);
+      const p = Number(posts.value || 0);
+      const d = Number(desc.value || 0);
+      const hasPic = profilePic.checked;
+
+      let risk = 0;
+      if (!hasPic) risk += 35;
+      if (p < 3) risk += 25;
+      if (fg > f * 3 && fg > 200) risk += 25;
+      if (d === 0) risk += 10;
+
+      const digits = (u.match(/\d/g) || []).length;
+      if (u.length > 0 && (digits / u.length) > 0.3) risk += 15;
+
+      risk = Math.min(risk, 100);
+      liveRiskBar.style.width = risk + "%";
+      riskText.innerText = "Risk: " + risk + "%";
+
+      if (risk < 30) liveRiskBar.className = "bg-emerald-500 h-2.5 rounded-full transition-all duration-300";
+      else if (risk < 60) liveRiskBar.className = "bg-amber-500 h-2.5 rounded-full transition-all duration-300";
+      else liveRiskBar.className = "bg-rose-500 h-2.5 rounded-full transition-all duration-300";
+    }
+
+    ["username","fullname","followers","following","posts","desc","profilePic","isPrivate","hasUrl"].forEach(id => {
+      document.getElementById(id)?.addEventListener("input", updateLiveRisk);
+      document.getElementById(id)?.addEventListener("change", updateLiveRisk);
+    });
+
+    // ================= ANALYZE PROFILE =================
+    async function analyzeProfile() {
+      const uStr = username.value.trim();
+      const fnStr = fullname.value.trim();
+      const followersVal = Number(followers.value || 0);
+      const followingVal = Number(following.value || 0);
+      const postsVal = Number(posts.value || 0);
+      const descVal = Number(desc.value || 0);
+
+      const uDigits = (uStr.match(/\d/g) || []).length;
+      const uDigitRatio = uStr.length > 0 ? uDigits / uStr.length : 0;
+      const fnWords = fnStr.length > 0 ? fnStr.split(/\s+/).length : 0;
+
+      const loadingBox = document.getElementById("loading");
+      const resultBox = document.getElementById("result");
+
+      loadingBox.classList.remove("hidden");
+      resultBox.classList.add("hidden");
+
+      try {
+        const res = await fetch("http://127.0.0.1:8000/analyze-profile", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            "profile pic": profilePic.checked ? 1 : 0,
+            "nums/length username": uDigitRatio,
+            "fullname words": fnWords,
+            "description length": descVal,
+            "external URL": hasUrl.checked ? 1 : 0,
+            "private": isPrivate.checked ? 1 : 0,
+            "#posts": postsVal,
+            "#followers": followersVal,
+            "#follows": followingVal
+          })
+        });
+
+        const data = await res.json();
+        loadingBox.classList.add("hidden");
+
+        if (!res.ok) {
+          alert("Error analyzing profile: " + (data.detail || "Unknown server error"));
+          return;
+        }
+
+        renderResult(data);
+        saveHistory(data);
+      } catch (err) {
+        loadingBox.classList.add("hidden");
+        alert("❌ Cannot connect to CyberShield backend service");
+        console.error(err);
+      }
+    }
+
+    // ================= RENDER RESULT =================
+    function renderResult(data) {
+      const resultBox = document.getElementById("result");
+      const riskBadge = document.getElementById("riskBadge");
+      const predictionTitle = document.getElementById("predictionTitle");
+      const probabilitySubtitle = document.getElementById("probabilitySubtitle");
+      const realProbVal = document.getElementById("realProbVal");
+      const fakeProbVal = document.getElementById("fakeProbVal");
+      const reasonsList = document.getElementById("reasonsList");
+      const signalsList = document.getElementById("signalsList");
+
+      resultBox.classList.remove("hidden");
+
+      const isFake = data.prediction === "FAKE";
+      const fakeProb = data.fake_probability;
+      const realProb = data.real_probability;
+
+      if (isFake) {
+        resultBox.className = "mt-8 p-6 rounded-2xl border border-rose-500/40 bg-rose-950/20";
+        riskBadge.className = "inline-block px-4 py-1.5 rounded-full text-xs font-bold tracking-wide uppercase bg-rose-500/20 text-rose-400 border border-rose-500/40";
+        riskBadge.innerText = "🔴 " + data.risk_level;
+        predictionTitle.innerText = "High Likelihood of Fake Account";
+        predictionTitle.className = "text-2xl font-extrabold text-rose-500";
+      } else {
+        resultBox.className = "mt-8 p-6 rounded-2xl border border-emerald-500/40 bg-emerald-950/20";
+        riskBadge.className = "inline-block px-4 py-1.5 rounded-full text-xs font-bold tracking-wide uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/40";
+        riskBadge.innerText = "🟢 " + data.risk_level;
+        predictionTitle.innerText = "Verified Authentic Profile";
+        predictionTitle.className = "text-2xl font-extrabold text-emerald-500";
+      }
+
+      probabilitySubtitle.innerText = `ML Confidence Score: ${realProb}% Real vs ${fakeProb}% Fake`;
+      realProbVal.innerText = realProb + "%";
+      fakeProbVal.innerText = fakeProb + "%";
+
+      reasonsList.innerHTML = (data.reasons || [])
+        .map(r => `<li>⚠️ ${r}</li>`)
+        .join("");
+
+      signalsList.innerHTML = (data.positive_signals || [])
+        .map(s => `<li>✓ ${s}</li>`)
+        .join("");
+
+      resultBox.scrollIntoView({ behavior: "smooth" });
+    }
+
+    // ================= SAVE HISTORY =================
+    function saveHistory(data) {
+      const record = {
+        prediction: data.prediction,
+        fake_probability: data.fake_probability,
+        risk_level: data.risk_level,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+
+      historyData.unshift(record);
+      if (historyData.length > 10) historyData.pop();
+
+      localStorage.setItem("cyberShieldHistory", JSON.stringify(historyData));
+      renderHistoryTable();
+      updateChartTheme();
+    }
+
+    function renderHistoryTable() {
+      const table = document.getElementById("historyTable");
+      table.innerHTML = historyData.slice(0, 5).map(h => `
+        <tr>
+          <td class="py-2 font-bold ${h.prediction === 'FAKE' ? 'text-rose-500' : 'text-emerald-500'}">
+            ${h.prediction === 'FAKE' ? '🔴 FAKE' : '🟢 REAL'}
+          </td>
+          <td class="py-2">${h.fake_probability}%</td>
+          <td class="py-2 text-secondary">${h.risk_level}</td>
+        </tr>
+      `).join("");
+    }
+
+    function updateChartTheme() {
+      const realCount = historyData.filter(h => h.prediction === "REAL").length;
+      const fakeCount = historyData.filter(h => h.prediction === "FAKE").length;
+
+      const ctx = document.getElementById("statsChart")?.getContext("2d");
+      if (!ctx) return;
+      if (statsChart) statsChart.destroy();
+
+      const isLight = document.documentElement.getAttribute('data-theme') === 'corporate-light';
+      const labelColor = isLight ? '#475569' : '#9ca3af';
+
+      statsChart = new Chart(ctx, {
+        type: "doughnut",
+        data: {
+          labels: ["Real Accounts", "Fake Accounts"],
+          datasets: [{
+            data: [realCount || 1, fakeCount],
+            backgroundColor: ["#10b981", "#f43f5e"],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: "bottom", labels: { color: labelColor, font: { size: 11 } } }
+          }
+        }
+      });
+    }
+
+    // Initial setup
+    updateLiveRisk();
+    renderHistoryTable();
+    updateChartTheme();
+  </script>
+</body>
+</html>
